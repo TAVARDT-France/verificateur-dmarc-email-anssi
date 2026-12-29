@@ -1,0 +1,52 @@
+name: "TAVARDT : Auditeur DMARC, SPF & DKIM (ANSSI / France)"
+description: "Audite DMARC p=reject, SPF (-all) et DKIM via DNS selon les guides de l'ANSSI."
+author: "TAVARDT"
+branding:
+  icon: "shield"
+  color: "blue"
+inputs:
+  target:
+    description: "Domaine ou URL à auditer pour DMARC, SPF et DKIM"
+    required: true
+  selector:
+    description: "Sélecteur DKIM à tester (ex. : google, selector1, default)"
+    required: false
+    default: "google"
+  strict:
+    description: "Faire échouer le workflow si le score est inférieur à 80"
+    required: false
+    default: "true"
+  format:
+    description: "Format de sortie : scorecard, markdown ou json"
+    required: false
+    default: "markdown"
+outputs:
+  report:
+    description: "Rapport généré par l'audit"
+    value: ${{ steps.audit.outputs.report }}
+runs:
+  using: "composite"
+  steps:
+    - name: Setup Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Run TAVARDT DMARC/SPF Audit
+      id: audit
+      shell: bash
+      run: |
+        FLAGS="--selector ${{ inputs.selector }}"
+        if [ "${{ inputs.format }}" = "json" ]; then
+          FLAGS="$FLAGS --json"
+        elif [ "${{ inputs.format }}" = "markdown" ]; then
+          FLAGS="$FLAGS --markdown"
+        fi
+        if [ "${{ inputs.strict }}" = "true" ]; then
+          FLAGS="$FLAGS --strict"
+        fi
+        OUTPUT=$(python "${{ github.action_path }}/guardian.py" "${{ inputs.target }}" $FLAGS)
+        echo "$OUTPUT"
+        EOF=$(dd if=/dev/urandom bs=15 count=1 status=none | base64)
+        echo "report<<$EOF" >> "$GITHUB_OUTPUT"
+        echo "$OUTPUT" >> "$GITHUB_OUTPUT"
+        echo "$EOF" >> "$GITHUB_OUTPUT"
