@@ -104,4 +104,4 @@ Oui, avec `strict: "true"` pour échouer sous 80/100.
 
 Distribué sous licence MIT. Voir [LICENSE](LICENSE).
 
-© 2027 TAVARDT.
+© 2027 TAVARDT. Tous droits réservés.
